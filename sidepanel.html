@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NRD Unified Case Panel</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <!-- NRD Logo (Inline SVG) -->
+      <svg class="nrd-logo" viewBox="0 0 132 36" xmlns="http://www.w3.org/2000/svg" aria-label="NRD">
+        <polygon points="8,32 16,4 23,4 15,32" fill="#e03131"/>
+        <polygon points="18,32 26,4 33,4 25,32" fill="#f08c00"/>
+        <polygon points="28,32 36,4 43,4 35,32" fill="#1864ab"/>
+        <text x="42" y="30" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-style="italic" font-size="31" fill="currentColor" letter-spacing="-1">NRD</text>
+      </svg>
+    </div>
+
+    <div class="top-controls">
+      <div class="tabs">
+        <button id="tab-dashboard" class="tab active">Dashboard</button>
+        <button id="tab-settings" class="tab">Settings</button>
+      </div>
+      <button id="theme-toggle" class="icon-btn" title="Toggle Dark/Light Mode">☀️</button>
+    </div>
+  </header>
+
+  <!-- DASHBOARD VIEW -->
+  <main id="view-dashboard" class="view">
+    <form id="search-form" class="search-bar">
+      <input
+        type="text"
+        id="case-input"
+        placeholder="Enter Case / Ticket ID (e.g. CASE-1042)"
+        required
+      />
+      <button type="submit" id="search-btn">Check</button>
+    </form>
+
+    <div id="incoming-cases"></div>
+
+    <div id="mode-banner" class="banner hidden">
+      Mock Mode is ON — showing sample data. Turn off in Settings to use live APIs.
+    </div>
+
+    <section class="cards">
+      <!-- Jira Card -->
+      <article class="card" id="card-jira">
+        <div class="card-header" data-toggle="body-jira">
+          <div class="card-title-group">
+            <span class="badge jira">Jira</span>
+            <span class="meta" id="meta-jira"></span>
+          </div>
+          <div class="card-right">
+            <span class="pill neutral" id="status-jira">IDLE</span>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="card-body" id="body-jira">
+          <p class="muted">Enter a Case ID above to fetch Jira details.</p>
+        </div>
+      </article>
+
+      <!-- Hydra Card -->
+      <article class="card" id="card-hydra">
+        <div class="card-header" data-toggle="body-hydra">
+          <div class="card-title-group">
+            <span class="badge hydra">Hydra</span>
+            <span class="meta" id="meta-hydra"></span>
+          </div>
+          <div class="card-right">
+            <span class="pill neutral" id="status-hydra">IDLE</span>
+            <span class="chevron">▾</span>
+          </div>
+        </div>
+        <div class="card-body" id="body-hydra">
+          <p class="muted">Enter a Case ID above to fetch Hydra records.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- SETTINGS VIEW -->
+  <main id="view-settings" class="view hidden">
+    <form id="settings-form" class="settings-form">
+      <label class="toggle-row">
+        <input type="checkbox" id="cfg-mock" checked />
+        <span>Enable Mock Mode (test UI with sample data)</span>
+      </label>
+
+      <h3>Jira</h3>
+      <label>
+        Base URL
+        <input type="url" id="cfg-jira-url" placeholder="https://your-org.atlassian.net" />
+      </label>
+      <label>
+        Email (leave blank if using Bearer/PAT)
+        <input type="email" id="cfg-jira-email" placeholder="you@company.com" />
+      </label>
+      <label>
+        API Token
+        <input type="password" id="cfg-jira-token" placeholder="Paste Jira API token" />
+      </label>
+      <label>
+        Open Cases filter (JQL, optional)
+        <input type="text" id="cfg-jira-jql" placeholder="project = PITBOX AND statusCategory != Done ORDER BY created DESC" />
+      </label>
+
+      <h3>Hydra</h3>
+      <label>
+        Base URL
+        <input type="url" id="cfg-hydra-url" placeholder="https://hydra.internal.company.com" />
+      </label>
+      <label>
+        API Token / Key (optional if you're logged in to Hydra in an open tab)
+        <input type="password" id="cfg-hydra-token" placeholder="Optional: paste Hydra token" />
+      </label>
+
+      <button type="submit" class="save-btn">Save Locally</button>
+      <p id="save-status" class="save-status"></p>
+    </form>
+  </main>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
