@@ -21,13 +21,29 @@ Click a case in the list and the Jira and Hydra cards fill in automatically.
 
 ## 2. Install the extension
 
-1. Put this folder somewhere permanent, for example `C:\My Files\unified-case-panel`.
+### Option A: download the ZIP (easiest)
+
+1. Download **[NRD-Unified-Case-Panel.zip](https://github.com/ccabago-sudo/Unified-Case-Panel/raw/main/NRD-Unified-Case-Panel.zip)**.
+   (Alternatively, on the repository page click the green **Code** button, then **Download ZIP**.)
+2. **Extract** the ZIP. Right-click it and choose **Extract All** (Windows), or double-click it (Mac).
+   Put the extracted folder somewhere permanent, for example `Documents`.
    Chrome reads the files from this folder every time, so don't move or delete it afterwards.
-2. Open `chrome://extensions` in Chrome.
-3. Turn on **Developer mode** (switch in the top-right corner).
-4. Click **Load unpacked** and choose the `unified-case-panel` folder.
-5. Click the puzzle-piece icon in Chrome's toolbar and **pin** NRD Unified Case Panel.
-6. Click the extension icon. The panel opens on the right side.
+3. Open `chrome://extensions` in Chrome.
+4. Turn on **Developer mode** (switch in the top-right corner).
+5. Click **Load unpacked** and choose the extracted folder. It's the one that contains `manifest.json`.
+   If you used **Code → Download ZIP**, the folder may be nested, so open it until you see `manifest.json`, then choose that folder.
+6. Click the puzzle-piece icon in Chrome's toolbar and **pin** NRD Unified Case Panel.
+7. Click the extension icon. The panel opens on the right side.
+
+### Option B: clone with git
+
+```
+git clone https://github.com/ccabago-sudo/Unified-Case-Panel.git
+```
+
+Then follow steps 3 to 7 above, choosing the cloned folder in step 5.
+
+> **Updating later:** download the new ZIP, extract it over the old folder (or into a new one), then click the reload icon on the extension at `chrome://extensions`. Your saved settings are kept as long as you load it from the same folder.
 
 ## 3. Get your Jira API token
 
