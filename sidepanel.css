@@ -602,3 +602,20 @@ body {
   white-space: nowrap;
 }
 .case-assignee.unassigned { font-style: italic; opacity: 0.8; }
+
+/* --- Previous cases (locker history) --- */
+.badge.history { background: #0f766e; }
+.history-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.history-toolbar .muted { font-size: 11px; margin: 0; }
+.export-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.export-btn:hover { background: var(--accent-hover); }
+.history-date { font-size: 10px; color: var(--text-muted); white-space: nowrap; }

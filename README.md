@@ -128,6 +128,8 @@ The panel can reuse your existing Hydra session. Keep Hydra open and logged in o
 5. The ↻ button refreshes the list now. Otherwise it refreshes by itself every 30 seconds while the panel is open.
 6. The sun/moon button switches between dark and light mode.
 
+7. **Previous Cases** (a collapsed card under the Jira card) lists earlier Jira tickets that mention the same locker, newest first, with assignee, status and date. Click one to open it. Press **Export CSV** to download the list as a spreadsheet-friendly file.
+
 Tickets with "RCA" in the summary, issue type or labels are hidden from the list.
 
 ## 6. Troubleshooting

@@ -305,21 +305,27 @@ function isRcaIssue(issue) {
   return /\bRCA\b/i.test(haystack);
 }
 
-async function fetchRecentJiraCases() {
-  const jql = config.jiraJql || DEFAULTS.jiraJql;
+async function jiraSearch(jql, fields, maxResults, label) {
   const params =
-    `jql=${encodeURIComponent(jql)}&maxResults=${DEFAULTS.jiraQueueSize}` +
-    `&fields=summary,status,assignee,issuetype,labels`;
+    `jql=${encodeURIComponent(jql)}&maxResults=${maxResults}&fields=${encodeURIComponent(fields)}`;
   const opts = { headers: { Authorization: jiraAuthHeader(), Accept: "application/json" } };
 
   // Newer Jira Cloud uses /search/jql; older sites still use /search
-  let res = await fetchWithTimeout(`${config.jiraUrl}/rest/api/3/search/jql?${params}`, opts, "Jira queue");
+  let res = await fetchWithTimeout(`${config.jiraUrl}/rest/api/3/search/jql?${params}`, opts, label);
   if (res.status === 404 || res.status === 410) {
-    res = await fetchWithTimeout(`${config.jiraUrl}/rest/api/3/search?${params}`, opts, "Jira queue");
+    res = await fetchWithTimeout(`${config.jiraUrl}/rest/api/3/search?${params}`, opts, label);
   }
-  if (!res.ok) throw new Error(`HTTP ${res.status} (check Jira URL, token and the JQL in Settings)`);
+  if (!res.ok) throw new Error(`HTTP ${res.status} (check Jira URL, token and the JQL)`);
+  return res.json();
+}
 
-  const data = await res.json();
+async function fetchRecentJiraCases() {
+  const data = await jiraSearch(
+    config.jiraJql || DEFAULTS.jiraJql,
+    "summary,status,assignee,issuetype,labels",
+    DEFAULTS.jiraQueueSize,
+    "Jira queue"
+  );
   const issues = Array.isArray(data.issues) ? data.issues : [];
   return {
     hasMore: data.isLast === false || (typeof data.total === "number" && data.total > issues.length),
@@ -1650,6 +1656,166 @@ async function fetchHydra(caseId, jiraContextText = "") {
   });
 }
 
+// --- Previous cases for the same locker (Jira history + CSV export) ---
+const HISTORY_LIMIT = 50;
+let lastHistory = { lockerCode: "", rows: [] };
+
+function buildLockerHistoryJql(caseId, lockerCode) {
+  const projectMatch = String(caseId).match(/^([A-Z][A-Z0-9_]*)-\d+$/i);
+  const parts = [];
+  if (projectMatch) parts.push(`project = "${projectMatch[1].toUpperCase()}"`);
+  parts.push(`text ~ "\\"${lockerCode}\\""`);
+  if (projectMatch) parts.push(`key != "${String(caseId).toUpperCase()}"`);
+  return `${parts.join(" AND ")} ORDER BY created DESC`;
+}
+
+async function fetchLockerHistory(caseId, lockerCode) {
+  if (config.mockMode) {
+    return {
+      hasMore: false,
+      rows: [
+        { key: "PITBOX-801", summary: "Locker 9M0040 Slot 2 - Battery not charging", status: "Done", assignee: "Alex Rivera", created: "2026-11-20T09:15:00.000+0800" },
+        { key: "PITBOX-742", summary: "Locker 9M0040 Offline", status: "Done", assignee: "Unassigned", created: "2026-10-02T14:40:00.000+0800" }
+      ]
+    };
+  }
+  const data = await jiraSearch(
+    buildLockerHistoryJql(caseId, lockerCode),
+    "summary,status,assignee,created,issuetype,labels",
+    HISTORY_LIMIT,
+    "Jira history"
+  );
+  const issues = Array.isArray(data.issues) ? data.issues : [];
+  return {
+    hasMore: data.isLast === false || (typeof data.total === "number" && data.total > issues.length),
+    rows: issues
+      .filter((i) => !isRcaIssue(i))
+      .map((i) => ({
+        key: i.key,
+        summary: i.fields?.summary || "",
+        status: i.fields?.status?.name || "",
+        assignee: i.fields?.assignee?.displayName || "Unassigned",
+        created: i.fields?.created || ""
+      }))
+  };
+}
+
+function formatShortDate(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? "—"
+    : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+function csvCell(value) {
+  const text = String(value ?? "");
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function exportHistoryCsv() {
+  const { lockerCode, rows } = lastHistory;
+  if (!rows.length) return;
+  const header = ["Case", "Summary", "Status", "Assignee", "Created", "Link"];
+  const lines = [
+    header,
+    ...rows.map((r) => [
+      r.key,
+      r.summary,
+      r.status,
+      r.assignee,
+      r.created ? new Date(r.created).toISOString() : "",
+      config.mockMode ? "" : `${config.jiraUrl}/browse/${encodeURIComponent(r.key)}`
+    ])
+  ].map((line) => line.map(csvCell).join(","));
+
+  // BOM so Excel opens it with the right characters
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `locker-${lockerCode}-previous-cases.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function renderLockerHistory({ lockerCode, rows, hasMore }) {
+  lastHistory = { lockerCode, rows };
+  const count = `${rows.length}${hasMore ? "+" : ""}`;
+
+  if (!rows.length) {
+    setCardState(
+      "history",
+      "NONE",
+      "neutral",
+      `<p class="muted">No earlier Jira cases found for ${escapeHtml(lockerCode)}.</p>`,
+      lockerCode
+    );
+    return;
+  }
+
+  const rowsHtml = rows
+    .map(
+      (r) => `<button type="button" class="case-row history-row" data-case="${escapeHtml(r.key)}" title="${escapeHtml(r.summary)}">
+        <span class="case-key">${escapeHtml(r.key)}</span>
+        <span class="case-main">
+          <span class="case-summary">${escapeHtml(truncateText(r.summary, 120))}</span>
+          <span class="case-assignee${r.assignee === "Unassigned" ? " unassigned" : ""}">👤 ${escapeHtml(r.assignee)} • <span class="history-date">${escapeHtml(formatShortDate(r.created))}</span></span>
+        </span>
+        <span class="case-status">${escapeHtml(r.status)}</span>
+      </button>`
+    )
+    .join("");
+
+  setCardState(
+    "history",
+    count,
+    "warn",
+    `<div class="history-toolbar">
+       <p class="muted">${hasMore ? `Showing the latest ${rows.length}.` : "Earlier cases, newest first."} Click one to open it.</p>
+       <button type="button" id="export-history" class="export-btn">Export CSV</button>
+     </div>
+     <div class="case-list">${rowsHtml}</div>`,
+    lockerCode
+  );
+
+  document.getElementById("export-history")?.addEventListener("click", exportHistoryCsv);
+  document.querySelectorAll("#body-history .case-row").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      caseInput.value = btn.dataset.case || "";
+      if (caseInput.value) searchForm.requestSubmit();
+    });
+  });
+}
+
+async function loadLockerHistory(caseId, jiraContextText) {
+  const lockerCode =
+    extractLockerCode(`${caseId} ${jiraContextText}`) || (config.mockMode ? "9M0040" : "");
+  if (!lockerCode) {
+    lastHistory = { lockerCode: "", rows: [] };
+    setCardState(
+      "history",
+      "N/A",
+      "neutral",
+      `<p class="muted">No locker code (9M----) found in this ticket, so there is no history to show.</p>`
+    );
+    return;
+  }
+  try {
+    const result = await withTimeout(fetchLockerHistory(caseId, lockerCode), 15000, "Jira history");
+    renderLockerHistory({ lockerCode, ...result });
+  } catch (err) {
+    setCardState(
+      "history",
+      "ERROR",
+      "danger",
+      `<p class="error">${escapeHtml(err?.message || String(err))}</p>`,
+      lockerCode
+    );
+  }
+}
+
 // --- Search Handler ---
 searchForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -1658,7 +1824,7 @@ searchForm.addEventListener("submit", async (e) => {
   caseInput.value = caseId;
   renderIncomingCasesQueue(); // refresh the highlighted row
 
-  ["jira", "hydra"].forEach((p) =>
+  ["jira", "history", "hydra"].forEach((p) =>
     setCardState(p, "LOADING", "neutral", `<p class="muted">Fetching ${escapeHtml(caseId)}...</p>`)
   );
 
@@ -1689,6 +1855,9 @@ searchForm.addEventListener("submit", async (e) => {
   }
 
   const jiraContextText = jiraRes.status === "fulfilled" ? jiraRes.value.contextText || "" : "";
+
+  // Earlier cases for the same locker load alongside Hydra (they don't block each other)
+  loadLockerHistory(caseId, jiraContextText);
 
   const [hydraRes] = await Promise.allSettled([
     withTimeout(fetchHydra(caseId, jiraContextText), 40000, "Hydra")
