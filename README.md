@@ -126,9 +126,27 @@ The panel can reuse your existing Hydra session. Keep Hydra open and logged in o
 3. A **yellow NEW tag** marks a case that appeared since you last looked. The **bell** beside "Open Cases" shows how many are new, and the extension icon shows the same number as a yellow badge. Click a case to clear its tag, or click the bell to clear them all.
 4. You can also type a case ID, for example `PITBOX-790`, in the search box and press **Check**.
 5. The ↻ button refreshes the list now. Otherwise it refreshes by itself every 30 seconds while the panel is open.
-6. The sun/moon button switches between dark and light mode.
+6. The **⤢ Expand** button (top right) opens the same panel in a full browser tab with a wider layout. It is handy for the weekly report. Your settings are shared with the side panel.
+7. The sun/moon button switches between dark and light mode.
 
 7. **Previous Cases** (a collapsed card under the Jira card) lists earlier Jira tickets that mention the same locker, newest first, with assignee, status and date. Click one to open it. Press **Export CSV** to download the list as a spreadsheet-friendly file.
+
+### Weekly case report
+
+Open the **Report** tab, choose a period (last 24 hours, 7, 14 or 30 days) and press **Generate report**. It is meant for the weekly review:
+
+- **Summary tiles:** total cases (compared with the previous period of the same length), lockers affected, cases still open, and repeat lockers (lockers that also had cases the period before).
+- **Reported issues:** the most common problems, such as "Cannot read the battery". Similar wording is grouped together.
+- **Day by day:** one bar per day showing how many cases came in. Quiet days are dimmed and the busiest day is marked. Click a day to see its most common issue and, for each locker that had cases that day, what kept happening and on which slot. A locker with two or more cases in the same day is tagged **REPEAT**, and the day gets an orange ⚠ badge. Click a locker to see **insights for that locker on that day** (what kept happening, whether the cases came in a burst, how long they took to resolve, whether alerts cleared on their own, and a suggested first check), followed by all of its cases for that day with time, slot, issue, status and assignee. Cases without a locker code are grouped together at the bottom.
+- **Locker insights:** open a locker to read short, plain-language observations built from its cases: whether one slot causes most failures, whether the same problem keeps coming back, whether alerts clear on their own within minutes, how long cases take to resolve, how long open cases have been waiting, and what changed since the previous period. Each locker also gets small pattern tags (for example Slot-specific, Persistent, Flapping, Self-clearing, New) and a suggested first thing to check. These are hints from the data, not a diagnosis. Insights use the chosen period and the one before it, so pick 30 days for a longer view.
+- **Lockers needing attention:** every locker with cases, ranked, with a High / Medium / Low label. Click a locker to see which slots failed and its cases. Click a case to open it on the Dashboard.
+- **Copy summary:** puts a short plain-text summary (including cases by day) on your clipboard, ready to paste into meeting notes.
+- **Export lockers CSV:** downloads the ranked locker table for a spreadsheet.
+- **Export cases CSV:** downloads every case as its own row, with date, time, locker, slot, issue, status and assignee.
+
+The locker and slot come from the ticket title (for example "Locker 9M0040 Slot 1 - Cannot read the battery"). Tickets without a locker code are not counted per locker, and RCA tickets are left out.
+
+**How "needs attention" is ranked:** 2 points per case, +3 for each case still open, +3 if the locker also had cases in the previous period, and +2 for each slot that failed two or more times. High is 12 or more, Medium is 6 or more. A slot that keeps failing, or a locker that appears week after week, usually points to a real fault rather than a one-off.
 
 Tickets with "RCA" in the summary, issue type or labels are hidden from the list.
 

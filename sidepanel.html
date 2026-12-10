@@ -21,8 +21,10 @@
     <div class="top-controls">
       <div class="tabs">
         <button id="tab-dashboard" class="tab active">Dashboard</button>
+        <button id="tab-report" class="tab">Report</button>
         <button id="tab-settings" class="tab">Settings</button>
       </div>
+      <button id="expand-btn" class="icon-btn" title="Open in a wider tab">⤢</button>
       <button id="theme-toggle" class="icon-btn" title="Toggle Dark/Light Mode">☀️</button>
     </div>
   </header>
@@ -99,6 +101,26 @@
     </section>
   </main>
 
+  <!-- WEEKLY REPORT VIEW -->
+  <main id="view-report" class="view hidden">
+    <div class="report-controls">
+      <select id="report-period" aria-label="Report period">
+        <option value="1">Last 24 hours</option>
+        <option value="7" selected>Last 7 days</option>
+        <option value="14">Last 14 days</option>
+        <option value="30">Last 30 days</option>
+      </select>
+      <button type="button" id="report-generate" class="export-btn">Generate report</button>
+      <button type="button" id="report-copy" class="export-btn secondary" disabled>Copy summary</button>
+      <button type="button" id="report-export" class="export-btn secondary" disabled title="Ranked lockers">Export lockers CSV</button>
+      <button type="button" id="report-export-cases" class="export-btn secondary" disabled title="Every case, one row each, with date and time">Export cases CSV</button>
+    </div>
+    <div id="report-output">
+      <p class="muted">Choose a period and press <strong>Generate report</strong> to see the reported issues,
+      the lockers (and slots) with the most cases, and which lockers need the most attention.</p>
+    </div>
+  </main>
+
   <!-- SETTINGS VIEW -->
   <main id="view-settings" class="view hidden">
     <form id="settings-form" class="settings-form">
@@ -141,5 +163,6 @@
   </main>
 
   <script src="sidepanel.js"></script>
+  <script src="report.js"></script>
 </body>
 </html>

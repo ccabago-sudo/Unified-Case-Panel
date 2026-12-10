@@ -619,3 +619,157 @@ body {
 }
 .export-btn:hover { background: var(--accent-hover); }
 .history-date { font-size: 10px; color: var(--text-muted); white-space: nowrap; }
+
+/* --- Weekly report --- */
+.report-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.report-controls select {
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.export-btn.secondary { background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); }
+.export-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.report-range { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+.report-h { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin: 16px 0 8px; }
+
+.report-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile {
+  display: flex; flex-direction: column;
+  padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+}
+.tile-num { font-size: 22px; font-weight: 800; line-height: 1.1; }
+.tile-label { font-size: 11px; color: var(--text-muted); }
+.tile-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+.bar-row { display: grid; grid-template-columns: 38% 1fr auto; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
+.bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { height: 8px; background: var(--surface-hover); border-radius: 4px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.bar-count { font-weight: 700; font-size: 12px; min-width: 18px; text-align: right; }
+
+.locker-card { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); margin-bottom: 8px; }
+.locker-card summary {
+  display: grid; grid-template-columns: auto auto auto 1fr; align-items: center; gap: 8px;
+  padding: 8px 10px; cursor: pointer; font-size: 12px; list-style: none;
+}
+.locker-card summary::-webkit-details-marker { display: none; }
+.locker-card.prio-high { box-shadow: inset 3px 0 0 rgba(201, 105, 106, 0.85); }
+.locker-card.prio-medium { box-shadow: inset 3px 0 0 rgba(214, 160, 60, 0.7); }
+.locker-card.prio-low { box-shadow: inset 3px 0 0 var(--border); }
+.rank { color: var(--text-muted); font-weight: 700; min-width: 14px; }
+.locker-code { font-weight: 800; font-size: 13px; }
+.locker-count { text-align: right; color: var(--text-muted); font-size: 11px; }
+.prio-badge { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+.prio-badge.high { background: rgba(201, 105, 106, 0.2); color: var(--text); border: 1px solid rgba(201, 105, 106, 0.55); }
+.prio-badge.medium { background: rgba(214, 160, 60, 0.18); color: var(--text); border: 1px solid rgba(214, 160, 60, 0.5); }
+.prio-badge.low { background: var(--surface-hover); color: var(--text-muted); }
+.locker-body { padding: 0 10px 10px; }
+.slot-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.slot-chip { font-size: 10px; padding: 2px 7px; border-radius: 10px; background: var(--surface-hover); border: 1px solid var(--border); }
+.slot-chip.hot { background: rgba(214, 160, 60, 0.16); border-color: rgba(214, 160, 60, 0.55); font-weight: 700; }
+.locker-issues { font-size: 11px; margin: 2px 0 4px; }
+.locker-reasons { font-size: 11px; margin: 2px 0 8px; }
+.report-note { font-size: 11px; margin-top: 12px; }
+
+/* --- Expanded (full tab) view --- */
+body.expanded { font-size: 14px; }
+body.expanded .topbar { padding: 10px max(16px, calc((100vw - 1200px) / 2)); }
+body.expanded .view { max-width: 1200px; margin: 0 auto; padding: 18px 16px; }
+body.expanded .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  align-items: start;
+}
+body.expanded .case-list { max-height: 340px; }
+body.expanded .report-tiles { grid-template-columns: repeat(4, 1fr); }
+body.expanded .bar-row { grid-template-columns: 30% 1fr auto; }
+body.expanded .locker-card summary { grid-template-columns: auto auto auto 1fr; padding: 10px 14px; }
+body.expanded .settings-form { max-width: 640px; }
+
+/* --- Day by day --- */
+.day-row, .day-card > summary {
+  display: grid;
+  grid-template-columns: 86px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.day-row { padding: 4px 10px; }
+.day-row.empty { opacity: 0.45; }
+.day-card { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); margin: 4px 0; }
+.day-card > summary { padding: 6px 10px; cursor: pointer; list-style: none; }
+.day-card > summary::-webkit-details-marker { display: none; }
+.day-card.peak { box-shadow: inset 3px 0 0 rgba(214, 160, 60, 0.7); }
+.day-label { white-space: nowrap; font-weight: 600; }
+.day-body { padding: 0 10px 10px; }
+.day-lockers { font-size: 11px; margin: 0 0 6px; }
+body.expanded .day-row, body.expanded .day-card > summary { grid-template-columns: 110px 1fr auto; }
+
+/* Keep the top bar usable in a narrow side panel: wrap instead of overflowing */
+.topbar { flex-wrap: wrap; row-gap: 6px; }
+.top-controls { flex-wrap: wrap; justify-content: flex-end; }
+.tab { padding: 6px 6px; }
+
+/* --- Faulty lockers within a day --- */
+.day-label { display: inline-flex; align-items: center; gap: 4px; }
+.day-row, .day-card > summary { grid-template-columns: minmax(86px, auto) 1fr auto; }
+body.expanded .day-row, body.expanded .day-card > summary { grid-template-columns: minmax(110px, auto) 1fr auto; }
+.day-warn {
+  font-size: 10px; font-weight: 700; color: var(--text); background: rgba(214, 160, 60, 0.18);
+  border: 1px solid rgba(214, 160, 60, 0.45); padding: 0 5px; border-radius: 8px; line-height: 14px;
+}
+.day-locker {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 6px 8px;
+  margin: 4px 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 11px;
+}
+.day-locker.repeat { box-shadow: inset 3px 0 0 rgba(214, 160, 60, 0.7); }
+.day-locker .slot-chips { grid-column: 1 / -1; margin: 0; }
+.day-locker-count { color: var(--text-muted); white-space: nowrap; }
+.day-locker-issue { min-width: 0; }
+.repeat-tag { background: rgba(214, 160, 60, 0.16); color: var(--text); border: 1px solid rgba(214, 160, 60, 0.45); font-size: 9px; font-weight: 700; padding: 0 5px; border-radius: 4px; margin-left: 4px; }
+
+/* --- Locker cards inside a day: click to see that locker's cases --- */
+.day-locker { display: block; padding: 0; }
+.day-locker > summary {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 6px 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.day-locker > summary::-webkit-details-marker { display: none; }
+.day-locker > summary:hover { background: var(--surface-hover); border-radius: 6px; }
+.day-locker .caret { color: var(--text-muted); font-size: 10px; transition: transform 0.12s; }
+.day-locker[open] > summary .caret { transform: rotate(90deg); }
+.day-locker-cases { padding: 0 8px 8px; margin: 0; }
+.day-locker-cases .case-row:first-child { border-top: 1px solid var(--border); }
+
+/* --- Per-locker insights --- */
+.badges { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.pattern-tag {
+  font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+  background: var(--surface-hover); color: var(--text-muted); border: 1px solid var(--border);
+}
+.insights { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
+.insights-title { margin: 0 0 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700; }
+.insights ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.5; }
+.insights li { margin: 2px 0; }
+.insight-focus { margin: 8px 0 0; font-size: 12px; font-weight: 600; }
+
+/* --- Per-locker, per-day insights --- */
+.day-locker-cases.case-list { max-height: none; overflow: visible; }
+body.expanded .day-locker-cases.case-list { max-height: none; }
+.day-locker > .day-insights { margin: 2px 8px 8px; }
+.day-locker-issue .pattern-tag { margin-left: 4px; }

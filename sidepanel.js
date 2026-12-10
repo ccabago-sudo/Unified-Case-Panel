@@ -61,6 +61,24 @@ caseInput.addEventListener("blur", () => {
   userEditingInput = false;
 });
 
+// --- Expand to a full browser tab (the side panel is narrow) ---
+const expandBtn = document.getElementById("expand-btn");
+const isExpandedTab = new URLSearchParams(window.location.search).get("expanded") === "1";
+
+if (isExpandedTab) {
+  document.body.classList.add("expanded");
+  expandBtn.classList.add("hidden"); // already expanded
+  document.title = "NRD Unified Case Panel (expanded)";
+}
+
+expandBtn.addEventListener("click", async () => {
+  try {
+    await chrome.tabs.create({ url: chrome.runtime.getURL("sidepanel.html?expanded=1") });
+  } catch (err) {
+    console.error("Could not open the expanded view:", err);
+  }
+});
+
 // --- Theme Toggle ---
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
@@ -84,19 +102,24 @@ document.querySelectorAll(".card-header").forEach((header) => {
 });
 
 // --- Tabs ---
-tabDashboard.addEventListener("click", () => {
-  tabDashboard.classList.add("active");
-  tabSettings.classList.remove("active");
-  viewDashboard.classList.remove("hidden");
-  viewSettings.classList.add("hidden");
-});
+const tabReport = document.getElementById("tab-report");
+const viewReport = document.getElementById("view-report");
 
-tabSettings.addEventListener("click", () => {
-  tabSettings.classList.add("active");
-  tabDashboard.classList.remove("active");
-  viewSettings.classList.remove("hidden");
-  viewDashboard.classList.add("hidden");
-});
+function showView(name) {
+  const views = {
+    dashboard: [tabDashboard, viewDashboard],
+    report: [tabReport, viewReport],
+    settings: [tabSettings, viewSettings]
+  };
+  for (const [key, [tab, view]] of Object.entries(views)) {
+    tab.classList.toggle("active", key === name);
+    view.classList.toggle("hidden", key !== name);
+  }
+}
+
+tabDashboard.addEventListener("click", () => showView("dashboard"));
+tabReport.addEventListener("click", () => showView("report"));
+tabSettings.addEventListener("click", () => showView("settings"));
 
 // --- UI & Text Helpers ---
 function escapeHtml(str) {
